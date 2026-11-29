@@ -8,11 +8,22 @@
     "DeepSeek Harness"
   ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jae1010/dsh-deepleet.git"
+  },
+  "homepage": "https://github.com/Jae1010/dsh-deepleet",
+  "bugs": {
+    "url": "https://github.com/Jae1010/dsh-deepleet/issues"
+  },
   "keywords": [
     "dsh",
     "dsh-plugin",
     "deepseek-harness",
     "leetcode",
+    "leetcode-cn",
+    "力扣",
+    "算法题",
     "刷题",
     "深度刷题"
   ],

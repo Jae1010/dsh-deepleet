@@ -1,6 +1,6 @@
 # 深度刷题（dsh-deepleet）
 
-用于在 DeepSeek Harness 刷题的插件：查看刷题进度、每日一题、预置题单，做题页支持运行与提交，另有「问 DS」AI 陪练。
+用于在 DeepSeek Harness 里刷力扣（LeetCode）算法题的插件：查看刷题进度、每日一题、预置题单，做题页支持运行与提交，另有「问 DS」AI 陪练。
 
 ## 功能
 
