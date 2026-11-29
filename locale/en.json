@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "DeepLeet",
+    "description": "A LeetCode practice plugin for DeepSeek Harness. Click \"DeepLeet\" in the sidebar: the home view shows your solving progress (acceptance, difficulty mix, monthly trend, tag analytics, calendar heatmap), the daily challenge and built-in study lists; \"Problem list\" opens the practice page (statement, Chinese hints, similar problems, code editor, run/submit). \"Ask DS\" sends the current problem and your code through DSH's own model channel for guided solving and follow-up questions (model and reasoning effort are switchable in the chat header). Data lives in the plugin data directory and contains login credentials — do not share it.",
+    "detail": "docs/DETAIL.md"
+  }
+}

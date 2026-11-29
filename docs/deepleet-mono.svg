@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="DeepLeet">
+  <title>DeepLeet</title>
+  <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M163 144 L163 368" stroke-width="46"/>
+    <path d="M229 144 L349 256 L229 368" stroke-width="46"/>
+  </g>
+</svg>

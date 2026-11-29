@@ -1,0 +1,976 @@
+/* ==========================================================================
+   analytics.css —— 面板视觉皮肤「分析台」（2026-11-26 第一版）
+   参考：上下文洞察式分析看板（浅灰底 / 白卡片 / 1px 细边 / 小圆角 / 弱阴影）
+   用法：在 index.html 的 brutal.css 之后引入，覆盖 style.css 的玻璃拟态默认皮肤。
+   回退：删掉 index.html 里这一行 <link> 即恢复旧皮肤（旧文件未改动）。
+   ========================================================================== */
+
+/* ---------- 设计令牌：浅色（默认） ---------- */
+:root,
+html[data-theme="light"]{
+  --bg:#f4f5f7; --bg2:#f4f5f7;
+
+  --surface:#ffffff;
+  --surface2:#f7f8fa;
+
+  --border:#e6e8eb;
+  --border-strong:#d5d9de;
+
+  --txt:#1a1d21; --txt-dim:#6b7280; --txt-faint:#98a2b3;
+
+  /* 主色（进度条 / 强调数字 / 热力日历） */
+  --heat:#3b6ef6; --heat2:#6f9bff;
+  --accent:#3b6ef6;
+
+  --easy:#12b76a; --medium:#f79009; --hard:#f04438;
+
+  --track:#eef0f3;
+  --chip-bg:#f2f4f7;
+  --input-bg:#ffffff;
+  --toast-bg:#ffffff;
+
+  --shadow:0 1px 2px rgba(16,24,40,.05);
+  --shadow-md:0 4px 16px -4px rgba(16,24,40,.10), 0 1px 2px rgba(16,24,40,.04);
+
+  --pie-border:#ffffff;
+  --chart-grid:#eef0f3;
+  --row-hover:#fafbfc;
+
+  --c0:#3b82f6; --c1:#22c55e; --c2:#f59e0b; --c3:#8b5cf6;
+  --c4:#ec4899; --c5:#14b8a6; --c6:#f97316; --c7:#ef4444;
+}
+
+/* ---------- 设计令牌：深色 ---------- */
+html[data-theme="dark"]{
+  --bg:#0f1115; --bg2:#0f1115;
+
+  --surface:#16181d;
+  --surface2:#1c1f26;
+
+  --border:#262a31;
+  --border-strong:#33383f;
+
+  --txt:#e8eaed; --txt-dim:#9ba3ae; --txt-faint:#6b7280;
+
+  --heat:#6f9bff; --heat2:#9cbbff;
+  --accent:#6f9bff;
+
+  --easy:#3ddc97; --medium:#fdb022; --hard:#f97066;
+
+  --track:#22262d;
+  --chip-bg:#22262d;
+  --input-bg:#1c1f26;
+  --toast-bg:#1c1f26;
+
+  --shadow:0 1px 2px rgba(0,0,0,.4);
+  --shadow-md:0 6px 20px -6px rgba(0,0,0,.6);
+
+  --pie-border:#16181d;
+  --chart-grid:#22262d;
+  --row-hover:#1c1f26;
+
+  --c0:#6f9bff; --c1:#3ddc97; --c2:#fdb022; --c3:#a78bfa;
+  --c4:#f472b6; --c5:#2dd4bf; --c6:#fb923c; --c7:#f87171;
+}
+
+/* ---------- 页面底 ---------- */
+body{
+  background:var(--bg);
+  background-image:none;
+  color:var(--txt);
+  font-size:13px;
+}
+.wrap{max-width:1360px;padding:20px 22px 64px}
+
+/* ---------- 顶栏 ---------- */
+header{
+  align-items:center;
+  gap:16px;
+  margin-bottom:16px;
+  padding:13px 16px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:12px;
+}
+.title h1{font-size:15.5px;font-weight:700;letter-spacing:0}
+.title h1 .dot{color:var(--txt-faint)}
+.title p{margin:3px 0 0;font-size:12px;color:var(--txt-faint)}
+.hctrl{gap:8px}
+
+.badge{font-size:11.5px;padding:3px 9px;border-radius:6px;font-weight:600}
+.iconbtn{
+  background:var(--surface);
+  border:1px solid var(--border);
+  color:var(--txt);
+  border-radius:8px;
+  padding:7px 11px;
+  font-size:12.5px;
+  font-weight:500;
+  gap:6px;
+  transition:background .14s, border-color .14s, color .14s;
+}
+.iconbtn:hover{background:var(--surface2);border-color:var(--border-strong)}
+.iconbtn.sq{padding:7px 9px}
+.iconbtn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.iconbtn.primary:hover{background:var(--accent);border-color:var(--accent);filter:brightness(1.05)}
+.iconbtn:disabled{opacity:.45}
+select.iconbtn{padding-right:24px;background-color:var(--surface)}
+
+.sync-bar{
+  margin:12px 0 0;padding:9px 14px;font-size:12.5px;
+  background:var(--surface);border:1px solid var(--border);border-radius:10px;color:var(--txt-dim);
+  display:flex;align-items:center;gap:10px;
+}
+.sync-bar .sync-bar-text{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sync-bar .sync-bar-x{
+  flex:none;display:inline-flex;align-items:center;justify-content:center;
+  width:18px;height:18px;padding:0;border:0;border-radius:4px;background:transparent;
+  color:var(--txt-faint);font-size:14px;line-height:1;cursor:pointer;transition:color .12s,background .12s;
+}
+.sync-bar .sync-bar-x:hover{background:var(--chip-bg);color:var(--txt)}
+.sync-bar .sync-bar-x:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+/* 上面给 .sync-bar 设了 display:flex，这里必须显式压住 .hidden，否则关掉后仍会占位 */
+.sync-bar.hidden{display:none}
+
+/* ---------- 卡片通用 ---------- */
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:12px;
+  box-shadow:none;
+  backdrop-filter:none;
+}
+.section{margin-top:16px}
+.section-head{gap:10px;margin:0 0 10px;padding:0 2px}
+.section-head h2{font-size:13.5px;font-weight:700;color:var(--txt);letter-spacing:0}
+.section-head h2::before{
+  content:"";display:inline-block;width:3px;height:12px;border-radius:2px;
+  background:var(--accent);margin-right:8px;vertical-align:-1px;
+}
+.section-head .sub{font-size:11.5px;color:var(--txt-faint)}
+.grid2{gap:16px}
+
+/* ---------- hero：环 + KPI ---------- */
+.hero{grid-template-columns:300px 1fr;gap:16px;margin-top:16px}
+.ring-card{padding:18px 14px;gap:8px}
+.ring-wrap{width:190px;height:190px}
+.ring-card svg{max-width:100%;height:auto}
+.ring-center .pct{font-size:30px;font-weight:700;background:none;color:var(--txt);-webkit-text-fill-color:currentColor}
+.ring-center .frac{font-size:12px;color:var(--txt-dim);margin-top:4px}
+.ring-center .dur{font-size:11px;color:var(--txt-faint)}
+.ring-label{font-size:12.5px;font-weight:500;color:var(--txt-dim)}
+.ring-track{stroke:var(--track)}
+.kpis{gap:12px}
+.kpi{padding:14px 16px;border-radius:12px;background:var(--surface);border:1px solid var(--border)}
+.kpi .glow{display:none}
+.kpi .cap{font-size:11.5px;font-weight:500;color:var(--txt-dim)}
+.kpi .num{font-size:23px;font-weight:700;margin-top:6px;letter-spacing:0;color:var(--txt) !important}
+.kpi .num small{font-size:12px;font-weight:400;color:var(--txt-faint) !important;margin-left:3px}
+.kpi .num.txt{font-size:17px;line-height:1.35;margin-top:8px;font-weight:600}
+.kpi .meta{font-size:11.5px;color:var(--txt-faint);margin-top:3px}
+
+/* ---------- 年历墙 ---------- */
+.cal-card{padding:16px}
+.cal-year b{font-size:13px;font-weight:600}
+.cal-year button{
+  width:24px;height:24px;border-radius:6px;background:var(--surface);
+  border:1px solid var(--border);color:var(--txt-dim);font-size:13px;
+}
+.cal-year button:hover:not(:disabled){background:var(--surface2);border-color:var(--border-strong)}
+.mcal-grid{gap:10px}
+.mcal{border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:10px 10px 8px}
+.mcal.cur{border-color:var(--accent)}
+.mc-head{margin:0 1px 7px}
+.mc-head b{font-size:12.5px;font-weight:600;color:var(--txt-dim)}
+.mc-sum{font-size:10.5px;color:var(--txt-faint);font-weight:500}
+.mc-week{font-size:9px;color:var(--txt-faint);margin-bottom:3px}
+.mc-cell{border-radius:4px;font-size:9.5px;background:var(--track);color:var(--txt-faint)}
+.mc-cell.l1{background:color-mix(in srgb,var(--heat) 18%,var(--track));color:var(--txt)}
+.mc-cell.l2{background:color-mix(in srgb,var(--heat) 40%,var(--track));color:var(--txt)}
+.mc-cell.l3{background:color-mix(in srgb,var(--heat) 66%,var(--track));color:#fff;font-weight:600}
+.mc-cell.l4{background:var(--heat);color:#fff;font-weight:600;box-shadow:none}
+.mc-cell.today{outline:1.5px solid var(--accent);outline-offset:1px;color:var(--accent);font-weight:700}
+.mc-cell.today.l3,.mc-cell.today.l4{color:#fff}
+.cal-foot{margin-top:12px;font-size:11.5px;color:var(--txt-faint)}
+.cal-scale i{width:11px;height:11px;border-radius:3px}
+
+.bmc-grid{gap:5px}
+.bmc-week{font-size:10.5px;color:var(--txt-faint)}
+.bmc{min-height:80px;border-radius:8px;background:var(--track);padding:6px 7px;gap:2px}
+.bmc-d{font-size:11.5px;font-weight:600;color:var(--txt-dim)}
+.bmc.l1{background:color-mix(in srgb,var(--heat) 12%,var(--track))}
+.bmc.l2{background:color-mix(in srgb,var(--heat) 22%,var(--track))}
+.bmc.l3{background:color-mix(in srgb,var(--heat) 34%,var(--track))}
+.bmc.l4{background:color-mix(in srgb,var(--heat) 48%,var(--track))}
+.bmc.l1 .bmc-d,.bmc.l2 .bmc-d,.bmc.l3 .bmc-d,.bmc.l4 .bmc-d{color:var(--heat)}
+.bmc.today{outline:1.5px solid var(--accent);outline-offset:1px}
+.bmc-chip{font-size:10px;font-weight:500;background:var(--surface);border:1px solid var(--border);
+  color:var(--txt-dim);padding:1px 6px;border-radius:4px}
+
+/* ---------- 题单进度 ---------- */
+.plans-grid{gap:16px}
+.plan-card{padding:16px 18px;border-radius:12px}
+.plan-top{gap:8px}
+.plan-name{font-size:14px;font-weight:600}
+.plan-name a:hover{color:var(--accent)}
+.plan-frac{font-size:12px;color:var(--txt-faint)}
+.plan-frac b{font-size:13px;font-weight:600;color:var(--txt)}
+.plan-pct{font-size:13px;font-weight:600;color:var(--txt)}
+.plan-video-count{font-size:10.5px;font-weight:600;color:var(--txt-dim);background:var(--chip-bg);
+  border:0;padding:2px 7px;border-radius:5px}
+.plan-bar{height:6px;border-radius:999px;background:var(--track);margin-top:10px}
+.plan-bar>i{border-radius:999px;background:var(--accent)}
+.plan-groups{margin-top:12px;gap:7px}
+.plan-source-note{background:var(--surface2);border-radius:8px;color:var(--txt-faint);font-size:10.5px}
+.pg-row{font-size:11.5px}
+.pg-name{min-width:112px;color:var(--txt-dim)}
+.pg-bar{height:4px;background:var(--track)}
+.pg-bar>i{background:var(--accent);opacity:1}
+.pg-row.done .pg-name{color:var(--easy)}
+.pg-row.done .pg-bar>i{background:var(--easy)}
+.pg-frac{color:var(--txt-faint);font-size:11px}
+.pg-row.clickable{border-radius:6px}
+.pg-row.clickable:hover{background:var(--surface2)}
+.pg-questions{border-left:1px solid var(--border)}
+.pq{border-radius:6px;font-size:11.5px}
+.pq:hover{background:var(--surface2)}
+.pq i{color:var(--easy)}
+.pq .diff{font-size:9.5px;padding:1px 6px}
+.plan-star,.plan-del,.plan-restart{font-size:14px;border-radius:6px}
+.plan-round{font-size:10.5px;font-weight:600;color:var(--txt-dim);background:var(--chip-bg);padding:2px 4px 2px 8px}
+.round-undo,.round-edit{border-radius:6px;font-size:10.5px}
+.round-edit{color:var(--txt-dim)}
+.ring-hint{font-size:10.5px}
+.plan-empty{color:var(--txt-faint);font-size:12px}
+
+/* ---------- 图表 ---------- */
+.chart-card{padding:14px 12px 6px}
+
+/* ---------- 明细表 ---------- */
+.table-card{padding:14px 16px}
+.toolbar{gap:10px;margin-bottom:10px}
+.toolbar input{
+  background:var(--surface);border:1px solid var(--border);border-radius:8px;
+  padding:7px 11px;font-size:12.5px;width:240px;color:var(--txt);
+}
+.toolbar input:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent)}
+.toolbar .count{font-size:11.5px;color:var(--txt-faint)}
+.table-wrap{border-radius:10px;border:1px solid var(--border)}
+table{font-size:12.5px}
+thead th{
+  padding:8px 12px;font-size:11.5px;font-weight:600;color:var(--txt-dim);
+  background:var(--surface2);border-bottom:1px solid var(--border);backdrop-filter:none;
+}
+thead th[data-sort]:hover,thead th.sorted{color:var(--txt)}
+tbody td{padding:8px 12px;border-bottom:1px solid var(--border);color:var(--txt)}
+tbody tr:hover{background:var(--row-hover)}
+td a{font-weight:500}
+td a:hover{color:var(--accent)}
+.fid{color:var(--txt-faint);font-size:11.5px}
+.count-cell{font-size:13px;font-weight:600;color:var(--txt)}
+.last-cell{font-size:11.5px;color:var(--txt-faint)}
+
+/* 难度 / 标签 / 状态胶囊 */
+.diff{font-size:10.5px;padding:1.5px 7px;border-radius:5px;font-weight:600}
+.diff.Easy{color:var(--easy);background:color-mix(in srgb,var(--easy) 12%,transparent)}
+.diff.Medium{color:var(--medium);background:color-mix(in srgb,var(--medium) 14%,transparent)}
+.diff.Hard{color:var(--hard);background:color-mix(in srgb,var(--hard) 12%,transparent)}
+.diff.Unknown{color:var(--txt-faint);background:var(--chip-bg)}
+.tag-chip{
+  font-size:11px;font-weight:500;color:var(--txt-dim);background:var(--chip-bg);
+  border:1px solid transparent;border-radius:5px;padding:2px 8px;margin:2px 2px;
+}
+.tag-chip:hover{background:color-mix(in srgb,var(--accent) 10%,var(--chip-bg));border-color:transparent;color:var(--accent)}
+.preset-chips button{
+  background:var(--surface);border:1px solid var(--border);color:var(--txt-dim);
+  border-radius:6px;padding:5px 11px;font-size:11.5px;font-weight:500;
+}
+.preset-chips button:hover:not(:disabled){background:var(--surface2);border-color:var(--border-strong);color:var(--txt)}
+
+/* ---------- 每日一题 / 统计 / 面板卡 ---------- */
+/* 每日一题：卡内一块独立小面板，左侧小圆标 + 主区（题号/标题/难度、日期/状态/入口） */
+.daily-wrap{
+  display:flex;align-items:center;gap:11px;
+  border:1px solid var(--border);border-radius:10px;background:var(--surface2);
+  padding:11px 13px;
+}
+.daily-wrap:hover{border-color:var(--border-strong);box-shadow:none}
+.daily-kicker{
+  display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;
+  font-size:10px;font-weight:600;letter-spacing:.2px;
+  color:var(--accent);background:color-mix(in srgb,var(--accent) 11%,transparent);
+  border-radius:6px;padding:4px 7px;writing-mode:horizontal-tb;
+}
+.daily-kicker svg{flex:0 0 auto;opacity:.9}
+.daily-main{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:5px}
+.daily-top{display:flex;align-items:center;gap:7px;min-width:0}
+.daily-number{
+  flex:0 0 auto;font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;
+  color:var(--txt-dim);background:var(--chip-bg);border-radius:5px;padding:3px 6px;
+  font-variant-numeric:tabular-nums;
+}
+.daily-title-link{
+  font-size:13.5px;font-weight:600;color:var(--txt);
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.daily-title-link:hover{color:var(--accent);text-decoration:none}
+.daily-badge{flex:0 0 auto;font-size:10px;padding:1.5px 6px;border-radius:5px;font-weight:600}
+.daily-badge.easy{background:color-mix(in srgb,var(--easy) 13%,transparent);color:var(--easy)}
+.daily-badge.medium{background:color-mix(in srgb,var(--medium) 13%,transparent);color:var(--medium)}
+.daily-badge.hard{background:color-mix(in srgb,var(--hard) 13%,transparent);color:var(--hard)}
+.daily-foot{display:flex;align-items:center;gap:8px;min-width:0}
+.daily-date{font-size:11px;color:var(--txt-faint);font-variant-numeric:tabular-nums}
+.daily-status{
+  font-size:10.5px;font-weight:500;padding:1px 7px;border-radius:999px;
+  border:1px solid var(--border);color:var(--txt-dim);background:transparent;
+}
+.daily-status.is-done{color:var(--easy);border-color:color-mix(in srgb,var(--easy) 42%,transparent);background:color-mix(in srgb,var(--easy) 10%,transparent)}
+.daily-status.is-try{color:var(--medium);border-color:color-mix(in srgb,var(--medium) 42%,transparent);background:color-mix(in srgb,var(--medium) 10%,transparent)}
+.daily-go{
+  margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;
+  height:26px;padding:0 11px;border-radius:7px;
+  font-size:11.5px;font-weight:600;line-height:1;
+  color:var(--accent);text-decoration:none;
+  border:1px solid color-mix(in srgb,var(--accent) 34%,transparent);
+  background:color-mix(in srgb,var(--accent) 9%,transparent);
+  transition:background .12s,border-color .12s;
+}
+.daily-go:hover{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:color-mix(in srgb,var(--accent) 52%,transparent);text-decoration:none}
+.daily-go:active{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.daily-wrap:hover .daily-go{text-decoration:none}
+
+/* 做题统计：纯框，不带左侧色条 */
+.stat-wrap{gap:9px}
+.stat-card{
+  padding:11px 12px;border-radius:10px;background:var(--surface);
+  border:1px solid var(--border);position:relative;overflow:hidden;
+}
+.stat-card.easy,.stat-card.medium,.stat-card.hard{border-top:0}
+.stat-card::before{content:none;display:none}
+.stat-card:hover{transform:none;box-shadow:none;background:var(--surface);border-color:var(--border-strong)}
+.stat-label{font-size:10.5px;font-weight:600;color:var(--txt-faint);letter-spacing:.4px}
+.stat-num{font-size:20px;font-weight:700;margin-top:4px;color:var(--txt)}
+.stat-sub{font-size:10.5px;color:var(--txt-faint)}
+.stat-footer{margin-top:10px;padding-top:10px;border-top:1px solid var(--border);font-size:11.5px;color:var(--txt-faint)}
+.stat-footer-item b{color:var(--txt)}
+.stat-footer-fail{color:var(--hard)}
+
+.panel-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.panel-card:hover{border-color:var(--border-strong);background:var(--surface)}
+.panel-card h3{font-size:13.5px;font-weight:600;margin:0 0 6px}
+.panel-card .panel-sub{font-size:11.5px;color:var(--txt-faint);margin-bottom:10px}
+.tag-grid{gap:6px}
+.similar-list li{font-size:12px;border-bottom:1px solid var(--border)}
+.hint-list li{font-size:12px;border-bottom:1px solid var(--border)}
+.hint-list .hint-num{background:var(--chip-bg);font-size:10.5px}
+
+/* ---------- 空状态 / 弹窗 / 提示 ---------- */
+.empty-state{padding:48px 0 28px}
+.empty-card{padding:36px 40px;border-radius:12px;background:var(--surface);border:1px solid var(--border)}
+.empty-icon{font-size:32px;margin-bottom:10px}
+.empty-card h2{font-size:17px;font-weight:700}
+.empty-card p,.empty-card ol{font-size:12.5px;color:var(--txt-dim)}
+.empty-card ol{line-height:2}
+
+dialog{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  box-shadow:var(--shadow-md);padding:22px 24px;color:var(--txt);
+}
+dialog::backdrop{background:rgba(16,24,40,.32);backdrop-filter:none}
+dialog h2{font-size:15px;font-weight:700;margin:0 0 14px}
+
+.seg{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:2px}
+.seg button{border-radius:6px;font-size:11.5px;font-weight:500;color:var(--txt-dim);padding:5px 12px}
+.seg button.on{background:var(--surface);color:var(--txt);font-weight:600;box-shadow:0 1px 2px rgba(16,24,40,.08)}
+
+.auth-pane label{font-size:11.5px;font-weight:500;color:var(--txt-dim)}
+.auth-pane input,.auth-pane textarea{
+  background:var(--surface);border:1px solid var(--border);border-radius:8px;
+  padding:8px 11px;font-size:12.5px;color:var(--txt);
+}
+.auth-pane input:focus,.auth-pane textarea:focus{
+  border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent);
+}
+.dialog-tip{font-size:11.5px;color:var(--txt-faint)}
+.dialog-tip code{background:var(--chip-bg);border-radius:4px;color:var(--txt-dim)}
+.dialog-msg{font-size:12px}
+.account-status{background:var(--surface2);border-radius:8px;font-size:12px;color:var(--txt-dim)}
+
+.tip{
+  background:var(--surface);border:1px solid var(--border);border-radius:8px;
+  box-shadow:var(--shadow-md);font-size:11.5px;color:var(--txt);padding:7px 10px;
+}
+.toast{
+  background:var(--surface);border:1px solid var(--border);border-radius:8px;
+  box-shadow:var(--shadow-md);font-size:12.5px;font-weight:500;color:var(--txt);padding:9px 16px;
+}
+.login-btn{border-color:var(--border);color:var(--txt);font-weight:500}
+.login-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--surface)}
+.login-link,.login-help summary{color:var(--accent)}
+.login-help code{background:var(--chip-bg);border-radius:4px}
+
+/* ---------- 滚动条 ---------- */
+.table-wrap::-webkit-scrollbar{width:8px;height:8px}
+.table-wrap::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:999px}
+.table-wrap::-webkit-scrollbar-track{background:transparent}
+
+/* ==========================================================================
+   紧凑版（2026-11-26 第二版）——只压间距与尺寸，不动配色与结构
+   目的：同屏看到更多内容，滚动距离减半；表格与题单不再一行占太高。
+   ========================================================================== */
+
+/* 页面容器：更宽的版心 + 更小的外边距 */
+.wrap{max-width:1480px;padding:12px 14px 36px}
+
+/* 顶栏：压成一条 */
+header{padding:8px 12px;margin-bottom:10px;gap:12px;border-radius:10px}
+.title h1{font-size:14px}
+.title p{margin-top:1px;font-size:11px}
+.hctrl{gap:6px}
+.iconbtn{padding:5px 9px;font-size:12px;border-radius:7px}
+.iconbtn.sq{padding:5px 7px}
+select.iconbtn{padding-right:20px}
+.sync-bar{margin-top:8px;padding:7px 11px;border-radius:8px;font-size:11.5px}
+
+/* 区块与卡片 */
+.section{margin-top:11px}
+.section-head{margin:0 0 6px}
+.section-head h2{font-size:12.5px}
+.section-head h2::before{height:11px;margin-right:6px}
+.section-head .sub{font-size:11px}
+.card{border-radius:10px}
+.grid2{gap:10px}
+.hero{grid-template-columns:236px 1fr;gap:10px;margin-top:11px}
+
+/* hero：环 + KPI */
+.ring-card{padding:10px 10px 8px;gap:4px}
+.ring-wrap{width:150px;height:150px}
+.ring-center .pct{font-size:24px}
+.ring-center .frac{font-size:11px;margin-top:2px}
+.ring-center .dur{font-size:10px}
+.ring-label{font-size:11.5px}
+.ring-hint{font-size:10px;line-height:1.35}
+.kpis{gap:8px}
+.kpi{padding:9px 11px;border-radius:10px}
+.kpi .cap{font-size:11px}
+.kpi .num{font-size:19px;margin-top:3px}
+.kpi .num.txt{font-size:14.5px;margin-top:4px}
+.kpi .num small{font-size:11px}
+.kpi .meta{font-size:10.5px;margin-top:2px}
+
+/* 每日一题 / 难度统计（紧凑尺寸只在 #dashboard 区块内调间距，样式本体见上方 .daily-* 段） */
+.daily-wrap{padding:9px 12px;gap:10px;border-radius:9px}
+.stat-wrap{gap:8px}
+.stat-card{padding:9px 11px;border-radius:9px}
+.stat-label{font-size:10px}
+.stat-num{font-size:18px;margin-top:3px}
+.stat-sub{font-size:10px}
+.stat-footer{margin-top:8px;padding-top:8px;font-size:11px}
+
+/* 题目标签 */
+.panel-card{padding:10px 12px;border-radius:9px}
+.panel-card h3{font-size:12.5px;margin-bottom:4px}
+.panel-card .panel-sub{margin-bottom:7px;font-size:11px}
+.tag-grid{gap:4px}
+.tag-chip{padding:1.5px 7px;font-size:10.5px;margin:1px}
+
+/* 年历墙 */
+.cal-card{padding:11px 12px}
+.mcal-grid{gap:7px}
+.mcal{padding:7px 7px 6px;border-radius:8px}
+.mc-head{margin:0 1px 5px}
+.mc-head b{font-size:11.5px}
+.mc-sum{font-size:10px}
+.mc-week{font-size:8.5px;margin-bottom:2px}
+.mc-cell{border-radius:3px;font-size:9px}
+.cal-foot{margin-top:8px;font-size:11px}
+.cal-scale i{width:9px;height:9px;border-radius:2px}
+.bmc-grid{gap:4px}
+.bmc{min-height:56px;padding:4px 5px;border-radius:6px}
+.bmc-d{font-size:10.5px}
+.bmc-chip{font-size:9.5px;padding:0 5px}
+
+/* 题单进度：组内两列，行高压到 20px 上下 */
+.plans-grid{gap:10px}
+.plan-card{padding:11px 13px;border-radius:10px}
+.plan-name{font-size:13px}
+.plan-frac b{font-size:12px}
+.plan-bar{height:5px;margin-top:7px}
+.plan-groups{margin-top:8px;gap:8px 18px;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.plan-groups>div{min-width:0}
+.pg-row{font-size:11px;line-height:1.5}
+.pg-name{min-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pg-bar{height:3px}
+.pg-frac{font-size:10.5px}
+.plan-source-note{font-size:10px;padding:2px 6px}
+.pq{font-size:11px}
+.plan-empty{font-size:11.5px}
+.plan-round{font-size:10px}
+
+/* 图表：压矮，卡片内边距收紧 */
+.chart-card{padding:10px 10px 2px}
+#difficultyChart,#monthChart{height:280px !important}
+#tagChart{height:280px !important}
+
+/* 明细表 */
+.table-card{padding:11px 13px}
+.toolbar{gap:8px;margin-bottom:8px}
+.toolbar input{padding:5px 9px;font-size:12px;width:210px;border-radius:7px}
+.toolbar .count{font-size:11px}
+.table-wrap{border-radius:8px}
+table{font-size:12px}
+thead th{padding:6px 10px;font-size:11px}
+tbody td{padding:5px 10px}
+.count-cell{font-size:12px}
+.fid,.last-cell{font-size:11px}
+.diff{font-size:10px;padding:1px 6px}
+.preset-chips button{padding:4px 9px;font-size:11px}
+
+/* 弹窗（平时看不到，一并收紧） */
+dialog{padding:16px 18px;border-radius:10px}
+dialog h2{font-size:14px;margin-bottom:10px}
+.empty-state{padding:34px 0 20px}
+.empty-card{padding:26px 30px}
+.empty-card h2{font-size:15.5px}
+
+/* ---------- 方块墙：12 列网格，块与块拼满、同行等高 ----------
+   参考「上下文洞察」那种密度：不再让每个 section 独占一整行，
+   而是把能并排的块（KPI / 每日一题 / 统计 / 三张图表）拼到同一行里。 */
+#dashboard{
+  display:grid;grid-template-columns:repeat(12,minmax(0,1fr));
+  gap:10px;align-items:stretch;
+}
+#dashboard.hidden{display:none}
+/* 网格里靠 gap 撑间距：HTML 里 inline 的 margin-top:20px/28px 必须压掉 */
+#dashboard>*{margin-top:0 !important;min-width:0}
+/* 每块都是「标题 + 卡片」，卡片吃掉剩余高度，同行看起来就是等高的方块 */
+#dashboard>.section{display:flex;flex-direction:column}
+#dashboard>.section>.card{flex:1 1 auto}
+
+/* 视觉顺序：首屏 KPI → 每日一题 + 统计 → 标签 → 题单 → 三图并排 → 明细表 → 年历 */
+#dashboard>.hero{order:1;grid-column:span 12;display:grid;
+  grid-template-columns:200px minmax(0,1fr);gap:10px}
+#dashboard>#dailySection{order:2;grid-column:span 6}
+#dashboard>#userStatsSection{order:3;grid-column:span 6}
+#dashboard>#tagsSection{order:4;grid-column:span 12}
+#dashboard>#plansSection{order:5;grid-column:span 12}
+/* .grid2 也带 .section 类，会被上面那条 flex 规则改成纵向堆叠，这里显式还原成两列 */
+#dashboard>.grid2{order:6;grid-column:span 8;display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+/* 题型分布贴到难度/月度右侧，三张图一行铺满 */
+#dashboard>.section:has(#tagChart){order:7;grid-column:span 4}
+#dashboard>.section:has(#problemTable){order:8;grid-column:span 12}
+#dashboard>.section:has(#calBody){order:9;grid-column:span 12}
+/* 窄屏退回单列 */
+@media(max-width:1100px){
+  #dashboard{grid-template-columns:minmax(0,1fr)}
+  #dashboard>.hero,#dashboard>#dailySection,#dashboard>#userStatsSection,#dashboard>#tagsSection,
+  #dashboard>#plansSection,#dashboard>.grid2,#dashboard>.section:has(#tagChart),
+  #dashboard>.section:has(#problemTable),#dashboard>.section:has(#calBody){grid-column:span 1}
+  #dashboard>.hero{grid-template-columns:200px minmax(0,1fr)}
+}
+/* 卡片内联 padding（18px 22px）来自 index.html，需 !important 才压得下去 */
+#dailyCard,#userStatsCard,#tagsCard{padding:9px 12px !important}
+/* 并排后统计三格变窄，数字缩小一档 */
+#userStatsCard .stat-num{font-size:17px}
+#userStatsCard .stat-card{padding:8px 10px}
+#userStatsCard .stat-footer{margin-top:6px;padding-top:6px}
+/* 退出登录：只在已登录时出现，放在弹窗左下角，低调的红 */
+#settingsDialog .dialog-actions .iconbtn.danger{margin-right:auto;color:var(--hard);
+  border-color:color-mix(in srgb,var(--hard) 34%,transparent);background:transparent}
+#settingsDialog .dialog-actions .iconbtn.danger:hover{background:color-mix(in srgb,var(--hard) 10%,transparent);
+  border-color:var(--hard);color:var(--hard)}
+
+/* 每日一题并排后右对齐「去刷题」 */
+#dailyCard .daily-wrap{justify-content:space-between}
+
+/* ---------- 宽屏进一步加压（改版心被利用起来，而不是留白） ---------- */
+/* 年历墙：宽屏一排放 6 个月，月份卡宽度减半后高度也跟着减半 */
+@media(min-width:1180px){
+  .mcal-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+  .mcal{padding:6px 6px 5px}
+  .mc-cell{font-size:8.5px}
+  .mc-week{font-size:8px;gap:2px}
+  .mc-grid{gap:2px}
+}
+/* 题单一排 3 张（6 张题单从 3 排压成 2 排，卡内组仍两列） */
+@media(min-width:1200px){
+  .plans-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .plan-groups{gap:7px 14px}
+  .pg-name{min-width:78px}
+  .plan-card{padding:10px 11px}
+  .plan-name{font-size:12.5px}
+  .plan-frac,.plan-frac b,.plan-pct{font-size:11.5px}
+}
+/* 题单说明：默认最多 6 行高度，超长内容在说明块内滚动（右侧细滚动条），
+   普通长度（4~5 行）直接完整显示，不再截断 */
+.plan-source-note{
+  display:block;margin-top:7px;padding:6px 9px;font-size:10.5px;line-height:1.5;
+  max-height:96px;overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:#cfd5dd transparent;
+  scrollbar-gutter:stable;
+}
+.plan-source-note::-webkit-scrollbar{width:6px}
+.plan-source-note::-webkit-scrollbar-track{background:transparent}
+.plan-source-note::-webkit-scrollbar-thumb{background:#cfd5dd;border-radius:3px}
+.plan-source-note::-webkit-scrollbar-thumb:hover{background:#aab3bf}
+ html[data-theme="dark"] .plan-source-note{scrollbar-color:#3a414b transparent}
+html[data-theme="dark"] .plan-source-note::-webkit-scrollbar-thumb{background:#3a414b}
+html[data-theme="dark"] .plan-source-note::-webkit-scrollbar-thumb:hover{background:#4d5561}
+
+/* 超宽屏才上 4 排一行的窄卡，组内改回单列避免文字换行把卡片撑高 */
+@media(min-width:1600px){
+  .plans-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .plan-groups{grid-template-columns:minmax(0,1fr)}
+  .pg-name{min-width:70px}
+}
+
+
+
+
+/* ================= 题目标签：等宽药丸网格 + 选题对话框 ================= */
+/* 原来是一串 inline-block 药丸参差不齐地换行，改成等宽网格，名字左、数量右 */
+#tagsCard .tag-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));
+  gap:6px;
+}
+#tagsCard .tag-chip{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:5px 10px;border-radius:7px;font-size:11.5px;font-weight:600;
+  background:var(--surface2);border:1px solid var(--border);color:var(--txt-dim);
+  text-decoration:none;white-space:nowrap;overflow:hidden;transition:.14s;
+  margin:0; /* 网格里靠 gap 排布；留着 1px 外边距会让「刚好三行」的 max-height 算不准、第三行被切一条 */
+}
+#tagsCard .tag-chip:hover{
+  background:#fff;border-color:var(--heat);color:var(--heat);
+  box-shadow:0 1px 3px rgba(16,24,40,.06);
+}
+#tagsCard .tag-chip>span:last-child{
+  font-size:10px;font-variant-numeric:tabular-nums;color:var(--txt-faint);
+  background:var(--chip-bg);border-radius:5px;padding:1px 5px;flex:0 0 auto;
+}
+#tagsCard .tag-chip:hover>span:last-child{color:var(--heat);background:color-mix(in srgb,var(--heat) 12%,transparent)}
+
+#tagDialog{
+  width:min(720px,92vw);max-height:82vh;padding:0;border-radius:12px;
+  border:1px solid var(--border);background:var(--surface);color:var(--txt);
+  box-shadow:0 18px 48px rgba(16,24,40,.18);
+}
+#tagDialog[open]{display:flex;flex-direction:column}
+#tagDialog::backdrop{background:rgba(16,24,40,.32)}
+#tagDialog .td-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:13px 16px 9px;
+}
+#tagDialog .td-head h2{font-size:14.5px;margin:0}
+#tagDialog .td-tools{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:0 16px 10px;border-bottom:1px solid var(--border);
+}
+#tagDialog .td-tools input{
+  flex:1 1 180px;min-width:140px;padding:5px 9px;border-radius:7px;
+  border:1px solid var(--border);background:var(--surface2);color:var(--txt);font-size:12px;
+}
+#tagDialog .td-count{font-size:11px;color:var(--txt-faint);font-variant-numeric:tabular-nums}
+#tagDialog .td-list{overflow:auto;padding:8px 10px 12px;flex:1 1 auto}
+#tagDialog .td-row{
+  display:grid;grid-template-columns:52px minmax(0,1fr) 52px 40px;
+  align-items:center;gap:10px;padding:6px 8px;border-radius:7px;
+  text-decoration:none;color:var(--txt);font-size:12.5px;
+}
+#tagDialog .td-row:hover{background:var(--surface2)}
+#tagDialog .td-num{color:var(--txt-faint);font-variant-numeric:tabular-nums;font-size:11.5px}
+#tagDialog .td-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tagDialog .td-row.done .td-title{color:var(--txt-dim)}
+#tagDialog .td-diff{
+  text-align:center;font-size:10.5px;border-radius:5px;padding:1px 0;
+  background:var(--chip-bg);color:var(--txt-dim);
+}
+#tagDialog .td-diff.easy{background:color-mix(in srgb,var(--easy) 14%,transparent);color:var(--easy)}
+#tagDialog .td-diff.medium{background:color-mix(in srgb,var(--medium) 16%,transparent);color:color-mix(in srgb,var(--medium) 78%,#000)}
+#tagDialog .td-diff.hard{background:color-mix(in srgb,var(--hard) 14%,transparent);color:var(--hard)}
+#tagDialog .td-done{font-size:10.5px;color:var(--easy);text-align:right}
+#tagDialog .td-empty{padding:26px 8px;text-align:center;color:var(--txt-faint);font-size:12.5px}
+#tagDialog .td-more{padding:2px 8px 8px;font-size:11px;color:var(--txt-faint)}
+
+/* 题目标签：默认只露 3 整行（第三行填满，右侧不留空块），「展开更多」放开 */
+#tagsCard .tag-grid{
+  max-height: calc(3 * 28px + 2 * 6px);
+  overflow: hidden;
+}
+#tagsCard .tag-grid.is-open{ max-height: none; }
+
+/* ---------- 顶栏：去掉标题后只留一排操作按钮（右对齐），省掉一条横条 ---------- */
+header {
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 7px 10px;
+  margin-bottom: 9px;
+}
+header .hctrl {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  margin-left: auto;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+header .iconbtn {
+  height: 28px;
+  padding: 0 11px;
+  font-size: 12.5px;
+  border-radius: 8px;
+}
+header .iconbtn.sq { width: 28px; padding: 0; }
+header select.iconbtn { height: 28px; padding: 0 8px; }
+
+/* 面板内：仪表盘顶栏改由插件工具条渲染，这里隐藏，避免出现两条横栏 */
+html.embedded header { display: none; }
+html.embedded .wrap { padding-top: 10px; }
+
+/* 会员题标记（标签选题弹窗） */
+#tagDialog .td-lock{display:inline-block;margin-left:5px;font-size:10px;opacity:.9;vertical-align:1px}
+#tagDialog .seg button[data-d="paid"].on{color:var(--medium)}
+
+/* ---------- 收藏夹题单卡（复用题单卡外观，按主标签分类、点行展开） ---------- */
+.fav-card .plan-groups{display:block;margin-top:6px}
+.fav-card .plan-groups .plan-empty{padding:12px 2px;font-size:12px}
+.fav-card .pg-questions .q-lock{font-size:10px;margin-left:4px;opacity:.9}
+.fav-card .pg-questions .pq{padding:3.5px 8px}
+
+/* 收藏夹卡的刷新按钮 */
+.fav-card .plan-refresh{flex:none;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;
+  margin-right:2px;border-radius:5px;border:1px solid var(--border);background:var(--surface);color:var(--txt-dim);
+  font-size:12px;line-height:1;cursor:pointer;transition:color .15s,border-color .15s}
+.fav-card .plan-refresh:hover{color:var(--accent);border-color:var(--accent)}
+.fav-card .plan-refresh.is-loading{opacity:.55;cursor:default;animation:favspin .8s linear infinite}
+@keyframes favspin{to{transform:rotate(360deg)}}
+
+/* ---------- 所有题单卡的分组区统一限高（超长在块内滚动，右侧细滚动条） ---------- */
+.plan-card .plan-groups{
+  max-height:var(--plan-groups-max,320px);
+  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:#cfd5dd transparent;scrollbar-gutter:stable;
+  padding:3px 2px 3px 0;
+}
+/* 首行原本靠 -3px 负外边距贴边，会让滚动高度多出 3px、内容刚好放下也常亮滚动条。
+   这里改成容器 padding 补位、行不再外溢。 */
+.plan-card .plan-groups .pg-row.clickable{margin:0}
+/* 末行不留底部外边距，否则同样多出 3px */
+.plan-card .plan-groups > .pg-questions:last-child{margin-bottom:0}
+.plan-card .plan-groups::-webkit-scrollbar{width:6px}
+.plan-card .plan-groups::-webkit-scrollbar-track{background:transparent}
+.plan-card .plan-groups::-webkit-scrollbar-thumb{background:#cfd5dd;border-radius:3px}
+.plan-card .plan-groups::-webkit-scrollbar-thumb:hover{background:#aab3bf}
+html[data-theme="dark"] .plan-card .plan-groups{scrollbar-color:#3a414b transparent}
+html[data-theme="dark"] .plan-card .plan-groups::-webkit-scrollbar-thumb{background:#3a414b}
+html[data-theme="dark"] .plan-card .plan-groups::-webkit-scrollbar-thumb:hover{background:#4d5561}
+
+/* ---------- 题单区：标题行去掉，只留右上角「添加题单」 ---------- */
+.plans-tools{display:flex;align-items:center;justify-content:flex-end;margin:0 2px 8px}
+.plans-tools .iconbtn{height:28px;padding:0 11px;font-size:12.5px;border-radius:8px}
+
+/* ---------- 题单卡：卡内标题 + 下方分隔线，线下面是具体内容 ---------- */
+/* 第一行：▾ 图标 标题（占满、超长省略） + 右侧操作按钮 */
+.plan-card .plan-top{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;min-width:0}
+.plan-card .plan-ico{flex:none;display:inline-flex;align-items:center;justify-content:center;
+  width:15px;height:15px;color:var(--txt-faint)}
+.plan-card .plan-ico svg{display:block;width:14px;height:14px}
+.plan-card .plan-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plan-card .plan-actions{flex:none}
+/* 第二行：轮次 + 题数/百分比，这一行下面画分隔线 */
+.plan-card .plan-sub{display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  margin-top:6px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.plan-card .plan-sub .plan-spacer{flex:1 1 0;min-width:0}
+.plan-card .plan-sub .plan-frac,.plan-card .plan-sub .plan-pct{flex:none;font-variant-numeric:tabular-nums}
+/* 收起时不要留一条孤零零的分隔线 */
+.plan-card.collapsed .plan-sub{padding-bottom:0;border-bottom:0}
+
+/* ================= 统一方块结构：卡内标题 + 分隔线 + 内容 ================= */
+.panel{padding:0 !important}
+.panel .panel-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:10px 14px 9px;border-bottom:1px solid var(--border)}
+.panel .panel-head .panel-ico{flex:none;display:inline-flex;align-items:center;justify-content:center;
+  width:15px;height:15px;color:var(--txt-faint)}
+.panel .panel-head .panel-ico svg{display:block;width:14px;height:14px}
+.panel .panel-head .panel-name{font-size:13.5px;font-weight:600;color:var(--txt);letter-spacing:.2px}
+.panel .panel-head .panel-sub{font-size:11.5px;color:var(--txt-faint);min-width:0}
+.panel .panel-head .panel-spacer{flex:1 1 0;min-width:0}
+.panel .panel-body{padding:11px 14px 13px}
+.panel-loading{color:var(--txt-dim);font-size:13px}
+/* 通过率环：原本是 flex 居中的卡片，改成 head + body 后要回到块级 */
+.panel.ring-card{display:block}
+.panel.ring-card .panel-body{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 14px 14px}
+/* 图表卡 / 表格卡 / 年历卡：留白交给 head 与 body */
+.panel.chart-card .panel-body{padding:8px 8px 4px}
+.panel.table-card .panel-body{padding:10px 12px 12px}
+.panel.cal-card .panel-body{padding:10px 12px 12px}
+/* 旧的三张卡是内联 padding:18px 22px，必须压掉 */
+#dailyCard,#userStatsCard,#tagsCard{padding:0 !important}
+/* KPI 小块统一成「名称一行 + 细线 + 数字/说明」 */
+.kpi .cap{padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid var(--border)}
+/* KPI 小块：内容在拉伸后的卡片里垂直居中，避免数字顶在上沿、下面一大片空白 */
+.kpi{display:flex;flex-direction:column;justify-content:center}
+.kpi .num{margin-top:2px}
+
+/* ================= 我的做题统计：左边一个环，右边「色点 + 名称 + 占比 / 大数字」 ================= */
+.stat-wrap{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:18px}
+.stat-donut{flex:none}
+.stat-donut svg{display:block;width:128px;height:128px}
+.stat-donut .stat-donut-num{font-weight:700;font-size:21px;fill:var(--txt);font-variant-numeric:tabular-nums}
+.stat-donut .stat-donut-cap{font-size:10.5px;fill:var(--txt-faint)}
+.stat-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 16px;align-items:start}
+.stat-item{min-width:0}
+.stat-item-row{display:flex;align-items:center;gap:6px;min-width:0}
+.stat-dot{flex:none;width:8px;height:8px;border-radius:2px;background:var(--txt-faint)}
+.stat-dot.is-easy{background:var(--easy)}
+.stat-dot.is-medium{background:var(--medium)}
+.stat-dot.is-hard{background:var(--hard)}
+.stat-item-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:11.5px;color:var(--txt-dim)}
+.stat-item-pct{flex:none;font-size:11.5px;color:var(--txt-faint);font-variant-numeric:tabular-nums}
+.stat-item-val{margin-top:5px;font-size:19px;font-weight:700;color:var(--txt);letter-spacing:-.2px;
+  font-variant-numeric:tabular-nums}
+.stat-item-val small{font-size:11px;font-weight:400;color:var(--txt-faint);margin-left:2px}
+.stat-footer{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:11px;padding-top:9px;
+  border-top:1px solid var(--border);font-size:12px;color:var(--txt-dim)}
+.stat-footer .stat-footer-fail b{color:var(--hard)}
+@media(max-width:640px){.stat-wrap{grid-template-columns:1fr}}
+/* 组内「名称 + 占比」紧凑相邻，三组在可用宽度里均匀散开，避免名称与百分比被拉成两列 */
+.stat-items{display:grid;grid-template-columns:repeat(3,max-content);justify-content:space-between;align-items:start;gap:14px 24px}
+.stat-item-name{flex:none;font-size:11.5px;color:var(--txt-dim);white-space:nowrap}
+.stat-item-row{justify-content:flex-start}
+.stat-item-pct{margin-left:2px}
+.stat-item-val{font-size:20px}
+.stat-items{justify-content:space-around}
+
+/* ================= 首屏改成整宽横条：每日一题 / 我的做题统计 / 题目标签 ================= */
+#dashboard>#dailySection,#dashboard>#userStatsSection,#dashboard>#tagsSection{grid-column:span 12}
+
+/* 每日一题：一条细横条，信息一行排开 */
+.daily-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.daily-row .daily-title-link{font-size:14.5px;font-weight:600;color:var(--txt);text-decoration:none;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.daily-row .daily-title-link:hover{color:var(--accent)}
+.daily-row .daily-date{font-size:11.5px;color:var(--txt-faint);font-variant-numeric:tabular-nums}
+.daily-row .daily-spacer{flex:1 1 auto;min-width:0}
+.daily-row .daily-status{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--border);color:var(--txt-dim)}
+.daily-row .daily-status.is-done{color:var(--easy);border-color:color-mix(in srgb,var(--easy) 45%,transparent)}
+.daily-row .daily-status.is-try{color:var(--medium);border-color:color-mix(in srgb,var(--medium) 45%,transparent)}
+.daily-row .daily-go{font-size:12px;font-weight:600;color:var(--accent);text-decoration:none;padding:4px 10px;border-radius:7px;
+  border:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+.daily-row .daily-go:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+
+/* 我的做题统计：一条宽条——左边环 + 难度分布，右边全年数据，中间一条细竖线 */
+.stats-bar{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.stats-bar .stats-donut{flex:none}
+.stats-bar .stats-donut svg{display:block;width:118px;height:118px}
+.stats-bar .stats-diff{flex:none;display:grid;grid-template-columns:repeat(3,auto);gap:10px 22px;align-items:start}
+.stats-bar .stats-diff .stat-item{min-width:0}
+.stats-bar .stats-metrics{flex:1 1 560px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 16px;
+  padding-left:20px;border-left:1px solid var(--border);min-width:0}
+.stat-metric{min-width:0}
+.stat-metric-cap{font-size:11px;color:var(--txt-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat-metric-val{margin-top:4px;font-size:18px;font-weight:700;color:var(--txt);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat-metric-val small{font-size:10.5px;font-weight:400;color:var(--txt-faint);margin-left:2px}
+.stat-metric-val .is-text{display:inline-block;max-width:100%;font-size:13px;font-weight:600;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+.stat-metric-meta{margin-top:3px;font-size:10.5px;color:var(--txt-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:1100px){
+  .stats-bar{gap:14px}
+  .stats-bar .stats-metrics{grid-template-columns:repeat(3,minmax(0,1fr));padding-left:0;border-left:0;
+    border-top:1px solid var(--border);padding-top:12px}
+}
+
+
+/* ================= 首屏：一条宽条 + 6 个独立小方块（参考草图） ================= */
+#dashboard>#heroRow{grid-column:span 12;order:1;min-width:0;display:grid;
+  grid-template-columns:minmax(330px,400px) repeat(6,minmax(0,1fr));gap:10px;align-items:stretch;margin-top:0 !important}
+#dashboard>#dailySection{order:2}
+#dashboard>#tagsSection{order:3}
+#heroRow>#userStatsCard{display:flex;flex-direction:column;min-width:0;height:100%}
+#heroRow>#userStatsCard>.panel-body{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:4px}
+#heroRow .stats-bar{gap:16px;justify-content:flex-start}
+#heroRow .stats-donut svg{width:104px;height:104px}
+#heroRow .stats-diff{gap:8px 16px}
+#heroRow #statsFooter{margin-top:10px;padding-top:9px}
+#heroRow>#kpis{display:contents}
+#heroRow .kpi{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px;
+  padding:11px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface)}
+#heroRow .kpi .stat-metric-cap{white-space:normal;line-height:1.35}
+#heroRow .kpi .stat-metric-val{margin-top:0;font-size:19px}
+#heroRow .kpi .stat-metric-val .is-text{font-size:13.5px}
+#heroRow .kpi .stat-metric-meta{white-space:normal;line-height:1.4}
+@media(max-width:1440px){#dashboard>#heroRow{grid-template-columns:minmax(300px,340px) repeat(3,minmax(0,1fr))}}
+@media(max-width:1100px){#dashboard>#heroRow{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #heroRow>#userStatsCard{grid-column:span 2}}
+
+/* 每日一题置顶；统计宽条 + 6 个方块排成 3 列 × 2 行（宽条跨两行） */
+#dashboard>#dailySection{order:1}
+#dashboard>#heroRow{order:2;grid-template-columns:minmax(330px,400px) repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
+#heroRow>#userStatsCard{grid-column:1;grid-row:span 2}
+#heroRow .kpi{padding:10px 12px}
+@media(max-width:1440px){#dashboard>#heroRow{grid-template-columns:minmax(300px,340px) repeat(3,minmax(0,1fr))}}
+@media(max-width:1100px){#dashboard>#heroRow{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto}
+  #heroRow>#userStatsCard{grid-column:span 2;grid-row:auto}}
+
+/* 6 个 KPI 方块也统一成「方块名 + 横线 + 内容」 */
+#heroRow .kpi{padding:0 !important;display:flex;flex-direction:column;gap:0;overflow:hidden}
+#heroRow .kpi .panel-head{padding:8px 11px 7px;gap:6px;flex-wrap:nowrap}
+#heroRow .kpi .panel-ico{width:13px;height:13px;flex:none}
+#heroRow .kpi .panel-ico svg{width:13px;height:13px}
+#heroRow .kpi .panel-name{font-size:12.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#heroRow .kpi .panel-body{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;padding:7px 11px 10px}
+#heroRow .kpi .stat-metric-val{font-size:20px;line-height:1.15}
+#heroRow .kpi .stat-metric-val small{font-size:11px}
+#heroRow .kpi .stat-metric-meta{margin-top:2px}
+
+/* 顶栏「添加题单」与年份并排，工具栏不再占位 */
+/* 题单区在 12 栏网格里，间距由 grid gap 统一给；这里若再叠 margin-top，就会比别的行宽一截 */
+#dashboard > #plansSection{margin-top:0 !important}
+.hctrl #addPlanBtn{white-space:nowrap}
+
+/* 「＋ 添加题单」用蓝色描边，和左边的年份、右边的同步数据一眼分得开 */
+.hctrl #addPlanBtn{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 38%,transparent);background:color-mix(in srgb,var(--accent) 6%,var(--surface))}
+.hctrl #addPlanBtn:hover{background:color-mix(in srgb,var(--accent) 12%,var(--surface));border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+
+/* 收藏夹卡：每行题目右侧的「× 移除」，hover 才出现（触屏常显） */
+.fav-card .pq-row{display:flex;align-items:center;gap:2px;border-radius:6px}
+.fav-card .pq-row:hover{background:var(--surface2)}
+.fav-card .pq-row .pq{flex:1 1 auto;min-width:0;background:transparent}
+.fav-card .pq-row .pq:hover{background:transparent}
+.fav-card .pq-x{flex:none;display:none;align-items:center;justify-content:center;width:18px;height:18px;margin-right:2px;border:0;border-radius:4px;background:transparent;color:var(--txt-faint);font-size:13px;line-height:1;cursor:pointer;transition:color .12s,background .12s}
+.fav-card .pq-row:hover .pq-x{display:inline-flex}
+.fav-card .pq-x:hover{background:color-mix(in srgb,var(--hard) 13%,transparent);color:var(--hard)}
+.fav-card .pq-x:disabled{opacity:.5;cursor:default}
+@media (hover:none){.fav-card .pq-x{display:inline-flex}}
+
+/* ================= 竞赛方块（周赛 / 双周赛） ================= */
+/* 顺序 2 与「首屏宽条」相同，靠 DOM 位置排在它后面（每日一题 1 → 宽条 2 → 竞赛 2 → 标签 3 …） */
+#dashboard>#contestSection{order:2;grid-column:span 12}
+.contest-next{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.contest-main{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 320px}
+.contest-title{font-size:14px;font-weight:600;color:var(--txt);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.contest-title:hover{color:var(--accent);text-decoration:underline}
+.contest-meta{font-size:11.5px;color:var(--txt-faint);font-variant-numeric:tabular-nums}
+.contest-count{flex:none;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid var(--border);font-variant-numeric:tabular-nums}
+.contest-count.is-soon{color:var(--medium);border-color:color-mix(in srgb,var(--medium) 36%,transparent);background:color-mix(in srgb,var(--medium) 9%,transparent)}
+.contest-count.is-live{color:var(--hard);border-color:color-mix(in srgb,var(--hard) 40%,transparent);background:color-mix(in srgb,var(--hard) 10%,transparent)}
+.contest-count.is-done{color:var(--txt-faint)}
+.contest-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 14px;border-radius:8px;background:var(--accent);color:#fff;font-size:12.5px;font-weight:500;text-decoration:none;transition:filter .12s}
+.contest-btn:hover{filter:brightness(.94)}
+.contest-list{margin-top:10px;border-top:1px solid var(--border);padding-top:6px;display:flex;flex-direction:column;gap:1px}
+.contest-row{display:flex;align-items:center;gap:10px;padding:3px 5px;border-radius:6px;text-decoration:none;color:var(--txt-dim);min-width:0}
+.contest-row:hover{background:var(--surface2);color:var(--txt)}
+.contest-row-title{font-size:12.5px;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.contest-row-time{font-size:11.5px;color:var(--txt-faint);font-variant-numeric:tabular-nums;flex:none}
+.contest-row-cd{margin-left:auto;font-size:11px;color:var(--txt-faint);font-variant-numeric:tabular-nums;flex:none}
+.contest-row-cd.is-live{color:var(--hard)}
+.contest-empty{font-size:12px;color:var(--txt-faint);padding:4px 2px}
+@media(max-width:720px){
+  .contest-next{gap:8px}
+  .contest-count{order:3}
+  .contest-btn{order:4;width:100%}
+}

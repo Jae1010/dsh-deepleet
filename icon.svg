@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" role="img" aria-label="DeepLeet">
+  <title>DeepLeet</title>
+  <defs>
+    <linearGradient id="dl-chev" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8DEEFF"/>
+      <stop offset="1" stop-color="#2BB6F5"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.2">
+    <path d="M11.5 10.1V25.9" stroke="#4D6BFE"/>
+    <path d="M16.1 10.1L24.5 18L16.1 25.9" stroke="url(#dl-chev)"/>
+  </g>
+</svg>

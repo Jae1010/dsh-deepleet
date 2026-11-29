@@ -1,0 +1,54 @@
+{
+  "name": "dsh-deepleet",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "用于在 DeepSeek Harness 刷题的插件：查看刷题进度、每日一题、预置题单等",
+  "author": "Jae (Jae1010)",
+  "contributors": [
+    "DeepSeek Harness"
+  ],
+  "license": "MIT",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "leetcode",
+    "刷题",
+    "深度刷题"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib/",
+    "public/",
+    "practice/",
+    "builtin-plans.json",
+    "VERSION",
+    "locale/",
+    "docs/",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  },
+  "engines": {
+    "dsh": "*"
+  }
+}

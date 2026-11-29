@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" role="img" aria-label="深度刷题 DeepLeet">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0A0F1E"/>
+      <stop offset="0.6" stop-color="#101830"/>
+      <stop offset="1" stop-color="#16203C"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.28" cy="0.45" r="0.55">
+      <stop offset="0" stop-color="#4D6BFE" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#4D6BFE" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="dl-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0A0F1E"/>
+      <stop offset="0.55" stop-color="#121A33"/>
+      <stop offset="1" stop-color="#1B2547"/>
+    </linearGradient>
+    <radialGradient id="dl-glow" cx="0.5" cy="0.32" r="0.62">
+      <stop offset="0" stop-color="#4D6BFE" stop-opacity="0.55"/>
+      <stop offset="0.55" stop-color="#4D6BFE" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#4D6BFE" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="dl-stem" gradientUnits="userSpaceOnUse" x1="0" y1="152" x2="0" y2="360">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#E2EBFF"/>
+    </linearGradient>
+    <linearGradient id="dl-bowl" gradientUnits="userSpaceOnUse" x1="0" y1="152" x2="0" y2="360">
+      <stop offset="0" stop-color="#8DEEFF"/>
+      <stop offset="1" stop-color="#2BB6F5"/>
+    </linearGradient>
+    <linearGradient id="dl-sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.09"/>
+      <stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="640" height="300" fill="url(#bg)"/>
+  <rect width="640" height="300" fill="url(#glow)"/>
+
+  <g transform="translate(56 40) scale(0.4297)">
+    <rect width="512" height="512" rx="116" fill="url(#dl-bg)"/>
+    <rect width="512" height="512" rx="116" fill="url(#dl-glow)"/>
+    <rect width="512" height="512" rx="116" fill="url(#dl-sheen)"/>
+    <rect x="0.75" y="0.75" width="510.5" height="510.5" rx="115.25" fill="none" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="1.5"/>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M163 144 L163 368" stroke="url(#dl-stem)" stroke-width="46"/>
+      <path d="M229 144 L349 256 L229 368" stroke="url(#dl-bowl)" stroke-width="46"/>
+    </g>
+  </g>
+
+  <text x="296" y="132" font-family="-apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="34" font-weight="600" fill="#EAF0FF">深度刷题</text>
+  <text x="298" y="164" font-family="-apple-system, 'Segoe UI', sans-serif" font-size="15" letter-spacing="1.2" fill="#7C8DB5">DeepLeet · dsh-deepleet</text>
+  <text x="298" y="192" font-family="-apple-system, 'Segoe UI', 'Microsoft YaHei', sans-serif" font-size="13" fill="#5E6C8C">DeepSeek Harness 刷题插件</text>
+</svg>

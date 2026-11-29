@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>力扣刷题统计</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="brutal.css">
+  <link rel="stylesheet" href="analytics.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="hctrl">
+      <span id="demoBadge" class="badge demo hidden">演示数据</span>
+      <select id="yearSel" class="iconbtn" title="选择统计年份"></select>
+      <button id="addPlanBtn" class="iconbtn">＋ 添加题单</button>
+      <button id="syncBtn" class="iconbtn primary">⟳ 同步数据</button>
+      <button id="themeBtn" class="iconbtn sq" title="切换日间 / 夜间模式"><span id="themeIcon">🌙</span></button>
+      <button id="settingsBtn" class="iconbtn login-btn" title="登录力扣账号">登录力扣</button>
+    </div>
+  </header>
+  <div id="syncBar" class="sync-bar hidden"></div>
+
+  <!-- 空状态 -->
+  <div id="emptyState" class="empty-state hidden">
+    <div class="empty-card card">
+      <div class="empty-icon">📊</div>
+      <h2>还没有数据</h2>
+      <p>开始使用：</p>
+      <ol>
+        <li>点击 <b>登录力扣</b>，使用浏览器中的登录状态</li>
+        <li>登录后自动同步提交记录，以后可点击 <b>⟳ 同步数据</b> 更新</li>
+      </ol>
+      <div class="empty-actions">
+        <button id="emptyLoginBtn" class="iconbtn primary">登录力扣账号</button>
+        <button id="demoBtn" class="iconbtn">先看演示效果</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新面板区 -->
+  <div id="panelArea" class="hidden"></div>
+
+  <main id="dashboard" class="hidden">
+    <!-- 每个方块统一：卡内标题 + 分隔线 + 内容 -->
+    <div class="section" id="dailySection">
+      <div class="card panel" id="dailyCard">
+        <div class="panel-head">
+          <span class="panel-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg></span>
+          <span class="panel-name">每日一题</span>
+          <span class="panel-sub">力扣每日挑战 · 点击直达刷题页面</span>
+        </div>
+        <div class="panel-body" id="dailyBody"><div class="panel-loading">加载中…</div></div>
+      </div>
+    </div>
+
+    <!-- 首屏：左边一条宽条（通过率环 + 难度分布），右边 6 个独立小方块 -->
+    <div class="section" id="heroRow">
+      <div class="card panel" id="userStatsCard">
+        <div class="panel-head">
+          <span class="panel-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9M10 20V4M16 20v-7M22 20H2"/></svg></span>
+          <span class="panel-name">我的做题统计</span>
+          <span class="panel-sub">按难度分类 · 来自力扣</span>
+        </div>
+        <div class="panel-body" id="userStatsBody">
+          <div class="stats-bar">
+            <div class="stats-donut" id="statsDonut"><div class="panel-loading">加载中…</div></div>
+            <div class="stats-diff" id="statsDiff"></div>
+          </div>
+          <div class="stat-footer" id="statsFooter"></div>
+        </div>
+      </div>
+      <div id="kpis" class="kpis"></div>
+    </div>
+
+    <!-- 竞赛：下一场周赛/双周赛 + 后续场次（数据来自 allContests + 单场 info） -->
+    <div class="section" id="contestSection">
+      <div class="card panel" id="contestCard">
+        <div class="panel-head">
+          <span class="panel-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v4a4 4 0 0 1-8 0z"/><path d="M8 5.5H5.5A2.5 2.5 0 0 0 8 10M16 5.5h2.5A2.5 2.5 0 0 1 16 10"/><path d="M12 12v4M9 20h6M10 16h4l.6 4h-5.2z"/></svg></span>
+          <span class="panel-name">竞赛</span>
+          <span class="panel-sub">周赛 / 双周赛 · 北京时间</span>
+          <span class="panel-spacer"></span>
+          <a class="panel-link" href="https://leetcode.cn/contest/" target="_blank" rel="noopener">全部比赛 ↗</a>
+        </div>
+        <div class="panel-body" id="contestBody"><div class="panel-loading">加载中…</div></div>
+      </div>
+    </div>
+
+    <div class="section" id="tagsSection" style="margin-top:20px">
+      <div class="card panel" id="tagsCard">
+        <div class="panel-head">
+          <span class="panel-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11.2V5.3A1.8 1.8 0 0 1 5.3 3.5h5.9l9.3 9.3a1.8 1.8 0 0 1 0 2.6l-5.1 5.1a1.8 1.8 0 0 1-2.6 0z"/><circle cx="8.2" cy="8.2" r="1.3"/></svg></span>
+          <span class="panel-name">题目标签</span>
+          <span class="panel-sub">按标签分类 · 点击选择题目</span>
+          <span class="panel-spacer"></span>
+          <button id="tagsToggle" class="iconbtn">展开更多</button>
+        </div>
+        <div class="panel-body" id="tagsBody"><div class="panel-loading">加载中…</div></div>
+      </div>
+    </div>
+
+    <!-- 题单进度 -->
+    <div class="section" id="plansSection">
+      <div class="plans-grid" id="plansGrid"></div>
+    </div>
+
+    <!-- 难度 / 月度趋势 -->
+    <div class="grid2 section" style="margin-top:28px">
+      <div class="card panel chart-card">
+        <div class="panel-head">
+          <span class="panel-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5H12z"/><path d="M12 3.5V12h8.5"/></svg></span>
+          <span class="panel-name">难度分布</span>
+          <span class="panel-sub">按不同题目去重</span>
+        </div>
+        <div class="panel-body"><div id="difficultyChart" class="chart" style="height:290px"></div></div>
+      </div>
+      <div class="card panel chart-card">
+        <div class="panel-head">
+          <span class="panel-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 17.5l5-6 4 3.2 3.4-4.4 4.6 2.7"/><path d="M3.5 21h17"/></svg></span>
+          <span class="panel-name">月度趋势</span>
+          <span class="panel-sub">每月完成题数</span>
+        </div>
+        <div class="panel-body"><div id="monthChart" class="chart" style="height:290px"></div></div>
+      </div>
+    </div>
+
+    <!-- 题型 -->
+    <div class="section">
+      <div class="card panel chart-card">
+        <div class="panel-head">
+          <span class="panel-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5h17M3.5 12.5h17M3.5 17.5h17"/></svg></span>
+          <span class="panel-name">题型分布</span>
+          <span class="panel-sub">每道题按其标签分别计入 · 前 15 类</span>
+        </div>
+        <div class="panel-body"><div id="tagChart" class="chart" style="height:420px"></div></div>
+      </div>
+    </div>
+
+    <!-- 明细表 -->
+    <div class="section">
+      <div class="card panel table-card">
+        <div class="panel-head">
+          <span class="panel-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M9 9.5v10"/></svg></span>
+          <span class="panel-name">题目完成明细</span>
+          <span class="panel-sub">每题完成次数 · 同一天多次提交算一次 · 点击标题跳转力扣</span>
+        </div>
+        <div class="panel-body">
+          <div class="toolbar">
+            <input id="tableSearch" type="search" placeholder="搜索题号 / 标题 / 标签…">
+            <span id="tableCount" class="count"></span>
+          </div>
+          <div class="table-wrap">
+            <table id="problemTable">
+              <thead>
+                <tr>
+                  <th data-sort="fid">题号</th>
+                  <th>标题</th>
+                  <th data-sort="difficulty">难度</th>
+                  <th>标签</th>
+                  <th data-sort="count" class="sorted">完成次数 ▾</th>
+                  <th data-sort="last">最近完成</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 年历墙 -->
+    <div class="section">
+      <div class="card panel cal-card">
+        <div class="panel-head">
+          <span class="panel-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 4.5v-2M16 4.5v-2"/><path d="M7.5 13h2M11 13h2M14.5 13h2M7.5 16.5h2M11 16.5h2"/></svg></span>
+          <span class="panel-name">每日刷题日历</span>
+          <span class="panel-sub">每天完成的不同题目数 · 刷得越多颜色越深</span>
+          <span class="panel-spacer"></span>
+          <div class="seg" id="calViewSeg">
+            <button data-v="year" class="on">按年</button>
+            <button data-v="month">按月</button>
+          </div>
+          <div class="cal-year">
+            <button id="calPrev">‹</button><b id="calYearLabel"></b><button id="calNext">›</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div id="calBody"></div>
+          <div class="cal-foot">
+            <span id="calSummary"></span>
+            <span class="cal-scale" id="calScale"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- 登录弹窗 -->
+<dialog id="settingsDialog">
+  <h2>力扣账号设置</h2>
+  <div id="accountStatus" class="account-status" role="status" aria-live="polite">正在检查登录状态…</div>
+  <details id="loginOptions" class="login-options">
+  <summary>连接或重新连接账号</summary>
+  <p class="login-intro">点下面的按钮，会打开一个登录窗口；在里面登录一次力扣，仪表盘就会自动读取登录状态。</p>
+  <button id="browserLoginBtn" class="iconbtn primary auto-login">自动获取登录状态</button>
+  <p class="dialog-tip" id="browserLoginTip">登录窗口用插件自己的独立配置，不影响你日常浏览器里的登录；只在本机读取 Cookie，关掉窗口即取消。</p>
+  <button id="autoLoginBtn" class="iconbtn">从已登录的默认浏览器获取</button>
+  <p class="dialog-tip">这个方式需要先安装本项目的浏览器扩展（只在点击按钮时读取力扣 Cookie，并在本机验证和保存）。</p>
+  <details class="login-help">
+    <summary>如何安装扩展？</summary>
+    <ol>
+      <li>在地址栏打开 <code>chrome://extensions</code>（Edge 打开 <code>edge://extensions</code>）。</li>
+      <li>打开「开发者模式」，点击「加载已解压的扩展程序」。</li>
+      <li>选择本项目中的 <code>browser-extension</code> 文件夹，然后刷新仪表盘页面。</li>
+    </ol>
+  </details>
+  <details class="login-help">
+    <summary>无法安装扩展？手动粘贴 Cookie</summary>
+    <div class="auth-pane">
+      <label for="cookieInput">Cookie</label>
+      <textarea id="cookieInput" rows="3" placeholder="csrftoken=xxx; LEETCODE_SESSION=yyy; ..."></textarea>
+      <p class="dialog-tip">在力扣页面按 F12 → 网络（Network）→ 刷新 → 选择 leetcode.cn 请求，复制请求标头中的 Cookie。Cookie 等同登录凭证，请勿外传。</p>
+      <button id="authOkBtn" class="iconbtn">验证并保存</button>
+    </div>
+  </details>
+  </details>
+  <div id="authMsg" class="dialog-msg" role="status" aria-live="polite"></div>
+  <div class="dialog-actions">
+    <button id="logoutBtn" class="iconbtn danger hidden">退出登录</button>
+    <button id="authCancelBtn" class="iconbtn">关闭</button>
+  </div>
+</dialog>
+
+<!-- 添加题单弹窗 -->
+<dialog id="planDialog">
+  <h2>添加题单</h2>
+  <p class="dialog-tip" style="margin-top:0">常用题单，点击直接添加：</p>
+  <div class="preset-chips" id="planPresets"></div>
+  <div class="auth-pane">
+    <label for="planInput">或粘贴题单链接 / slug</label>
+    <input id="planInput" placeholder="https://leetcode.cn/studyplan/top-interview-150/">
+  </div>
+  <div id="planMsg" class="dialog-msg"></div>
+  <div class="dialog-actions">
+    <button id="planCancelBtn" class="iconbtn">取消</button>
+    <button id="planOkBtn" class="iconbtn primary">添加</button>
+  </div>
+</dialog>
+
+<!-- 修正轮次弹窗 -->
+<dialog id="roundDialog">
+  <h2>修正轮次</h2>
+  <p class="dialog-tip" style="margin-top:0">题单：<b id="roundPlanName"></b></p>
+  <div class="auth-pane">
+    <label for="roundNum">第几轮</label>
+    <input id="roundNum" type="number" min="1" max="999" step="1" placeholder="1">
+    <label for="roundStart">本轮起始日</label>
+    <input id="roundStart" type="date">
+    <p class="dialog-tip">轮次编号只改显示，不影响进度统计。<br><b>起始日</b>是本轮的计数分界：只有这天之后通过的题才算本轮完成，「历时多少天」也从这天算起。留空则沿用最近一次重刷时间，没重刷过就按最早一次通过推算。</p>
+  </div>
+  <div id="roundMsg" class="dialog-msg"></div>
+  <div class="dialog-actions">
+    <button id="roundCancelBtn" class="iconbtn">取消</button>
+    <button id="roundOkBtn" class="iconbtn primary">保存</button>
+  </div>
+</dialog>
+
+<div id="chartTip" class="tip"></div>
+<div id="toast" class="toast"></div>
+
+<!-- 标签选题：点标签后从这里挑一道题（见 tag-picker.js） -->
+<dialog id="tagDialog">
+  <div class="td-head">
+    <h2 id="tdTitle">标签</h2>
+    <button class="iconbtn" id="tdClose" type="button">关闭</button>
+  </div>
+  <div class="td-tools">
+    <input id="tdSearch" type="search" placeholder="搜索题号 / 标题…">
+    <div class="seg" id="tdDiff">
+      <button data-d="all" class="on" type="button">全部</button>
+      <button data-d="undone" type="button">未做</button>
+      <button data-d="done" type="button">已做</button>
+      <button data-d="Easy" type="button">简单</button>
+      <button data-d="Medium" type="button">中等</button>
+      <button data-d="Hard" type="button">困难</button>
+      <button data-d="paid" type="button">会员题</button>
+    </div>
+    <span id="tdCount" class="td-count"></span>
+  </div>
+  <div class="td-list" id="tdList"></div>
+</dialog>
+
+<script src="vendor/echarts.min.js"></script>
+<script src="app.js"></script>
+<script src="tag-picker.js?v=2"></script>
+</body>
+</html>
