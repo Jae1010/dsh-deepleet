@@ -36,6 +36,7 @@
   "files": [
     "index.js",
     "client.js",
+    "cordis.patch.yml",
     "lib/",
     "public/",
     "practice/",
