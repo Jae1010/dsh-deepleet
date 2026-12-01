@@ -28,14 +28,18 @@ window.__ModuleLoader__.load({
     // 路径按 24 网格绘制（留 2px 边距），线宽与其它插件的侧栏图标一致。
     function SidebarIcon(props) {
       const size = (props && props.size) || 18;
+      // 槽位给的盒子保持 size×size（和别的插件图标一样大，布局不跳），
+      // 只把画在里面的笔画缩到 0.88：笔画上下高度 ≈ 标签文字的字高（13px 字约 12px 墨迹），
+      // 否则笔画顶到盒子上下沿，看着比文字高一圈。
       return h('svg', {
         width: size, height: size, viewBox: '0 0 24 24',
         fill: 'none', stroke: 'currentColor',
-        strokeWidth: 2.2, strokeLinecap: 'round', strokeLinejoin: 'round',
+        strokeWidth: 2.5, strokeLinecap: 'round', strokeLinejoin: 'round',
         'aria-hidden': 'true',
       },
-        h('path', { d: 'M3.8 2V22' }),
-        h('path', { d: 'M9.6 2L20.2 12L9.6 22' }));
+        h('g', { transform: 'translate(12 12) scale(0.88) translate(-12 -12)' },
+          h('path', { d: 'M3.8 2V22' }),
+          h('path', { d: 'M9.6 2L20.2 12L9.6 22' })));
     }
 
     // ---- 常驻 iframe ----
